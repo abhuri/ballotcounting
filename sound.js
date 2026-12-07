@@ -4,7 +4,7 @@ window.ChalkSound = (() => {
  const KEY='ballotcounting-sound-enabled';
  let enabled=true,context=null;
  const buffers={},loading={};
- const files={chalk:'assets/chalk-stroke.wav',undo:'assets/undo-buzzer.wav'};
+ const files={chalk:'assets/chalk-stroke.wav?v=2',undo:'assets/undo-buzzer.wav?v=2'};
  const active=new Set();
  const previews={};
  let previewToken=0;
@@ -34,7 +34,7 @@ window.ChalkSound = (() => {
    // At most four short strokes may overlap during fast counting.
    if(active.size>=4){const oldest=active.values().next().value;oldest.stop();active.delete(oldest);}
    const source=context.createBufferSource(),gain=context.createGain();
-   source.buffer=buffers[kind];gain.gain.value=kind==='undo'?.4:.55;
+   source.buffer=buffers[kind];gain.gain.value=kind==='undo'?.75:.9;
    source.connect(gain);gain.connect(context.destination);active.add(source);
    source.onended=()=>{active.delete(source);source.disconnect();gain.disconnect();};
    source.start();
@@ -56,7 +56,7 @@ window.ChalkSound = (() => {
   status.textContent=`กำลังโหลดเสียง${label}…`;
   try{
    const a=previews[kind]||(previews[kind]=new Audio(files[kind]));
-   a.volume=kind==='undo'?.55:.8;a.currentTime=0;
+   a.volume=kind==='undo'?.75:.9;a.currentTime=0;
    a.onplaying=()=>{if(token===previewToken)status.textContent=`กำลังเล่นเสียง${label}`;};
    a.onended=()=>{if(token===previewToken)status.textContent=`เล่นเสียง${label}แล้ว • หากไม่ได้ยิน ตรวจระดับเสียงและการปิดเสียงของแท็บ`;};
    // No await before play(): retain the browser's user-gesture permission.

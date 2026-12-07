@@ -18,3 +18,5 @@ https://creativecommons.org/publicdomain/zero/1.0/
 Retrieved: 2026-12-07
 Changes: extracted 220ms, removed DC offset, normalized peak,
 applied 15ms fades, exported as mono PCM16 WAV.
+
+Loudness update: soft compression (tanh) and peak normalization to 0.9 (-0.92 dBFS) for both clips; retained original duration and fades.

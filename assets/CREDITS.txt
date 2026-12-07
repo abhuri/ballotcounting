@@ -1,0 +1,20 @@
+chalk-stroke.wav
+Source: Chalk on Blackboard (sound 541)
+Author: Joseph SARDIN / BigSoundBank
+https://bigsoundbank.com/chalk-on-blackboard-s0541.html
+Source audio: https://bigsoundbank.com/UPLOAD/mp3/0541.mp3?v=d
+License: CC0 (public domain), as stated on the source page.
+https://creativecommons.org/publicdomain/zero/1.0/
+Retrieved: 2026-12-07
+Changes: extracted a 240ms stroke, removed DC offset, normalized peak,
+applied 15ms fades, exported as mono PCM16 WAV.
+
+undo-buzzer.wav
+Source: Buzzer #2 (sound 1584)
+Author: Joseph SARDIN / BigSoundBank
+https://bigsoundbank.com/buzzer-2-s1584.html
+License: CC0 (public domain), as stated on the source page.
+https://creativecommons.org/publicdomain/zero/1.0/
+Retrieved: 2026-12-07
+Changes: extracted 220ms, removed DC offset, normalized peak,
+applied 15ms fades, exported as mono PCM16 WAV.

@@ -15,7 +15,12 @@ function render(){const ready=C.ready(state),t=C.totals(state),locked=blocked||s
 function showSettings(){const f=$('settingsForm');for(const key of ['title','date','place'])f.elements[key].value=state[key];if(!state.date){const d=new Date();f.elements.date.value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}$('candidateFields').innerHTML=state.names.map((n,i)=>`<div class="candidate-field"><label for="name${i}">เบอร์ ${i+1}</label><input id="name${i}" name="name${i}" maxlength="120" value="${esc(n)}" placeholder="ชื่อผู้สมัคร${i?' (ไม่บังคับ)':''}"></div>`).join('');$('formError').textContent='';$('settings').showModal();}
 $('settingsBtn').onclick=showSettings;$('setupBtn').onclick=showSettings;$('closeSettings').onclick=()=>$('settings').close();
 $('settingsForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),names=Array.from({length:5},(_,i)=>f.get('name'+i).trim());if(!names.some(Boolean)){$('formError').textContent='กรุณาใส่ชื่อผู้สมัครอย่างน้อย 1 เบอร์';return;}if(names.some((n,i)=>!n&&state.counts[i])){$('formError').textContent='ยังซ่อนผู้สมัครที่มีคะแนนไม่ได้ กรุณาลดคะแนนเป็นศูนย์ก่อน';return;}if(state.counts.some(Boolean)&&!confirm('แก้ไขข้อมูลการเลือกตั้งโดยคงคะแนนเดิมตามหมายเลขผู้สมัครใช่ไหม?'))return;const ok=await mutate(s=>{s.names=names;for(const k of ['title','date','place'])s[k]=f.get(k).trim();if(!C.ready(s))throw Error('กรุณากรอกข้อมูลให้ครบ');});if(ok)$('settings').close();else $('formError').textContent=$('notice').textContent;};
-$('rows').onclick=e=>{const b=e.target.closest('button[data-index]');if(!b||b.disabled)return;mutate(s=>C.change(s,Number(b.dataset.index),Number(b.dataset.delta)));};
+async function recordVote(index,delta){
+ const audioReady=delta===1?ChalkSound.prepare():Promise.resolve(false);
+ const saved=await mutate(s=>C.change(s,index,delta));
+ if(saved&&delta===1&&await audioReady)ChalkSound.play();
+}
+$('rows').onclick=e=>{const b=e.target.closest('button[data-index]');if(!b||b.disabled)return;void recordVote(Number(b.dataset.index),Number(b.dataset.delta));};
 window.addEventListener('keydown',e=>{
  if(e.defaultPrevented||e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey) return;
  if(blocked||state.closed||!C.ready(state)||$('mainView').hidden||document.querySelector('dialog[open]')) return;
@@ -24,9 +29,13 @@ window.addEventListener('keydown',e=>{
  const index=/^[1-5]$/.test(key)?Number(key)-1:key==='i'?5:key==='n'?6:-1;
  if(index<0||(index<5&&!state.names[index])||state.counts[index]>=999999) return;
  e.preventDefault();
- mutate(s=>C.change(s,index,1));
+ void recordVote(index,1);
 });
-$('undoBtn').onclick=()=>mutate(C.undo);
+$('undoBtn').onclick=async()=>{
+ const audioReady=ChalkSound.prepare('undo');
+ const saved=await mutate(C.undo);
+ if(saved&&await audioReady)ChalkSound.play('undo');
+};
 $('finishBtn').onclick=()=>{if(confirm(state.closed?'เปิดการนับต่อเพื่อแก้ไขคะแนนใช่ไหม?':'ปิดการนับและล็อกคะแนนปัจจุบันใช่ไหม?'))mutate(s=>{s.closed=!s.closed;});};
 function renderReport(){const t=C.totals(state);$('reportPaper').innerHTML=`<p class="report-label">รายงานผลการนับคะแนนเสียง</p><h1>${esc(electionHeading())}</h1><p class="report-meta">วันที่เลือกตั้ง: ${esc(day(state.date))}<br>สถานที่: ${esc(state.place)}</p><span class="report-status">${state.closed?'ปิดการนับแล้ว':'รายงานระหว่างนับ • ยังไม่ใช่ผลสุดท้าย'}</span><table><thead><tr><th>เบอร์</th><th>ผู้สมัคร / ประเภทบัตร</th><th>ขีดนับ (กลุ่มละ 5)</th><th>คะแนน</th></tr></thead><tbody>${C.entries(state).map(r=>`<tr><td>${r.number}</td><td>${esc(r.name)}</td><td>${tally(r.count)}</td><td class="score">${fmt(r.count)}</td></tr>`).join('')}<tr><td colspan="3">รวมบัตรดี</td><td class="score">${fmt(t.valid)}</td></tr><tr class="report-total"><td colspan="3">รวมบัตรที่นับทั้งหมด</td><td class="score">${fmt(t.total)}</td></tr></tbody></table><p class="footnote">บัตรทั้งหมด = บัตรดี ${fmt(t.valid)} + บัตรเสีย ${fmt(t.invalid)} + ไม่ประสงค์เลือกผู้ใด ${fmt(t.abstain)}<br>กรณีคะแนนเกิน 100 ขีด จะแสดงกลุ่มที่เหลือเป็นจำนวนกลุ่ม × 5<br>ออกรายงาน: ${esc(time(reportTime))}</p><div class="signatures"><div>ลงชื่อ ........................................<br>ผู้บันทึกคะแนน</div><div>ลงชื่อ ........................................<br>ผู้ตรวจสอบคะแนน</div></div>`;}
 $('reportBtn').onclick=()=>{reportTime=new Date().toISOString();$('mainView').hidden=true;$('reportView').hidden=false;renderReport();window.scrollTo(0,0);};$('backBtn').onclick=()=>{$('mainView').hidden=false;$('reportView').hidden=true;};$('printBtn').onclick=()=>window.print();

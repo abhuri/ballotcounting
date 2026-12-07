@@ -37,7 +37,9 @@ const run=code=>vm.runInContext(code,ctx);
   createBufferSource(){return {connect(){},disconnect(){},start(){starts++;},stop(){stops++;this.onended?.();}};}
  }
  const audioNodes=new Map();
- const audioCtx=vm.createContext({window:{AudioContext},document:{getElementById:id=>{if(!audioNodes.has(id))audioNodes.set(id,{setAttribute(){}});return audioNodes.get(id);},addEventListener(){}},
+ let nativeStarts=0;
+ class Audio{play(){nativeStarts++;this.onplaying?.();this.onended?.();return Promise.resolve();}pause(){}}
+ const audioCtx=vm.createContext({window:{AudioContext},Audio,setTimeout,clearTimeout,document:{getElementById:id=>{if(!audioNodes.has(id))audioNodes.set(id,{setAttribute(){}});return audioNodes.get(id);},addEventListener(){}},
  localStorage:{getItem:()=>null,setItem(){}},fetch:async()=>{if(fetchFails)throw Error('offline');return {ok:true,arrayBuffer:async()=>new ArrayBuffer(1)};}});
  vm.runInContext(fs.readFileSync(path.join(root,'sound.js'),'utf8'),audioCtx);
  const sound=audioCtx.window.ChalkSound;
@@ -47,4 +49,13 @@ const run=code=>vm.runInContext(code,ctx);
  for(let i=0;i<5;i++)sound.play();assert.ok(stops>=3,'overlap capped');
  audioNodes.get('soundToggle').onclick();const muted=starts;sound.play();sound.play('undo');assert.equal(starts,muted);
  assert.equal(await sound.prepare(),false);console.log('PASS: decode/play both clips, overlap cap, mute and disabled preparation');
+ audioNodes.get('soundTest').onclick();assert.equal(nativeStarts,1,'muted preview must play directly');
+ audioNodes.get('undoSoundTest').onclick();assert.equal(nativeStarts,2);
+ assert.match(audioNodes.get('soundStatus').textContent,/เล่นเสียงออดแล้ว/);
+ console.log('PASS: native preview from muted state and visible completion feedback');
+ audioCtx.window.AudioContext=class extends AudioContext{resume(){return new Promise(()=>{});}};
+ vm.runInContext(fs.readFileSync(path.join(root,'sound.js'),'utf8'),audioCtx);
+ assert.equal(await audioCtx.window.ChalkSound.prepare(),false,'stuck resume must time out');
+ audioNodes.get('soundTest').onclick();assert.equal(nativeStarts,3,'preview must not wait for WebAudio');
+ console.log('PASS: suspended context timeout and preview independent of WebAudio');
 })().catch(e=>{console.error(e);process.exitCode=1;});

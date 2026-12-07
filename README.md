@@ -1,5 +1,7 @@
 # การนับคะแนน (Ballot Counting)
 
+ใช้งานเว็บ: **https://abhuri.github.io/ballotcounting/**
+
 เว็บนับคะแนนการเลือกตั้งภาษาไทย ใช้งานบนเครื่องเดียวและบันทึกข้อมูลอัตโนมัติในเบราว์เซอร์ ไม่ต้องติดตั้ง dependencies หรือเชื่อมฐานข้อมูล
 
 ## ความสามารถ
@@ -46,7 +48,7 @@ python -m http.server 8765
 - [Cloudflare Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/)
 - [Static asset pricing](https://developers.cloudflare.com/pages/functions/pricing/)
 
-Repository นี้เก็บ source code การเผยแพร่เว็บต้องตั้งค่าบริการ hosting แยกต่างหาก
+เว็บเผยแพร่ด้วย GitHub Pages จาก branch `main` โฟลเดอร์ราก (`/`) เมื่อ push โค้ดใหม่ GitHub จะ build และอัปเดตเว็บอัตโนมัติ สามารถย้ายไป Cloudflare ได้ตามขั้นตอนข้างต้น
 
 ## ขอบเขต
 

@@ -8,3 +8,6 @@ button{color:#002b49}.secondary{color:#002b49}.topbar{background:#002b49;border-
 .bottom-actions>div{flex-wrap:wrap}@media(max-width:760px){#newElectionBtn{flex-basis:100%}}
 
 .sound-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 24px;border-bottom:1px solid var(--line)}.sound-controls button{font-size:.875rem}.sound-controls [aria-pressed="true"]{border-color:#ff6a13;background:#fff0e7}#soundStatus{font-size:.8rem;color:#526674}@media(max-width:760px){.sound-controls{padding:10px 16px}}
+
+/* Large pencil for enabled vote buttons; tip aligns with the click target. */
+@media (any-hover:hover) and (any-pointer:fine){#scoreTable .plus:not(:disabled),#scoreTable .plus:not(:disabled) *{cursor:url('assets/pencil-cursor.svg') 5 43,pointer}}

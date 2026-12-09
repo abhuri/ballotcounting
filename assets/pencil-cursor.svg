@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <!-- The click hotspot is the graphite tip at (5, 43). -->
+  <g stroke="#ffffff" stroke-width="5" stroke-linejoin="round">
+    <path d="M5 43 9 29 32 6Q35 3 38 6L43 11Q46 14 43 17L20 40Z" fill="#ffffff"/>
+  </g>
+  <g stroke="#002b49" stroke-width="2" stroke-linejoin="round">
+    <path d="m9 29 23-23q3-3 6 0l5 5q3 3 0 6L20 40Z" fill="#ff6a13"/>
+    <path d="m32 6 11 11-5 5-11-11Z" fill="#ffffff"/>
+    <path d="m9 29-4 14 15-3Z" fill="#ffe0b2"/>
+    <path d="m5 43 2-6 4 4Z" fill="#002b49"/>
+    <path d="m14 34 19-19" fill="none"/>
+  </g>
+</svg>
